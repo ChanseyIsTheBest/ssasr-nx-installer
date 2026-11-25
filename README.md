@@ -1,3 +1,26 @@
+# ssasr-nx-installer: Sonic & SEGA All-Stars Racing
+
+This fork is the web installer for ssasr-nx (Sonic & SEGA All-Stars Racing on the Switch, from the ultimate base). The
+player gives the page their Xbox 360 disc (an `.iso` or the extracted folder), Title Update #2 (its `LIVE` package or
+folder; the port runs the update's code, so it is required) and, optionally, the DLC packages. The page writes
+`switch/ssasr-nx/` with:
+
+- **6,745 shaders**: 56 in `default.xex`, 5,924 in 101 records of the disc's files (93 raw, 8 zlib), 757 in 13 records
+  inside the Metal Sonic pack's `dlc0.xpac` (made only when that package is given), and 8 that the game compiles at run
+  time through D3DX, built into the release NRO (`release/ssasr-nx.nro`, `BANJO_RENUT_RELEASE_SHADERS`).
+- **The game's files** as they are or LZ4-packed (`packfile.xpac` 2,105 MB -> 1,951 MB), the update in `update/`, the
+  DLC packages in `dlc/` (read in place), and the folder index (no scan at the first start).
+- **Optionally the sounds as Opus** (`NAME.str.xmop`): the game's 16,019 `.str` files are RIFF XMA2 (`fmt ` tag
+  0x0166), read by `lib/riffxma.js` since this fork; checked on the Switch build in Ryujinx (the music aligned with the
+  XMA to the sample).
+
+What this fork changed from the template (9e4184d): DLC shader records (`lib/sources.js`), the translator rebuilt from
+the port's XenosRecomp and `tools/make_release.py`'s check of it, the RIFF reader's third header form, and `game.json`.
+Tested with `test/full_node.mjs` on the disc, the update and the three DLC packages (6,737 shaders made; a 4.66 GB
+zip) and `test/check_zip.py` (OK); `test/check_release.py` on the commit. Not published: that is the user's decision.
+
+The template's own README follows.
+
 # renut_nx_ultimate_installer
 
 The web installer for ports made from the ultimate base ([renut_nx_ultimate_base](https://github.com/ChanseyIsTheBest/renut_nx_ultimate_base)).

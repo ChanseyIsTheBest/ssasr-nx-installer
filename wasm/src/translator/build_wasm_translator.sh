@@ -29,4 +29,11 @@ em++ -std=c++20 -O2 -I"$XENOS/.." -I"$XENOS" -I"$FMT_DIR" -I"$XXHASH_DIR" -inclu
   "$HERE/renut_hlsl_frontend.cpp" "$XENOS/shader_recompiler.cpp" -o "$OUT/renut_hlsl.mjs" \
   -sEXPORT_NAME=createRenutHlslModule -sEXPORT_ES6=1 -sMODULARIZE=1 -sINVOKE_RUN=0 -sEXIT_RUNTIME=0 \
   -sALLOW_MEMORY_GROWTH=1 -sSTACK_SIZE=4MB -sEXPORTED_RUNTIME_METHODS=FS,callMain -sENVIRONMENT=web,worker,node
-ls -la "$OUT/renut_hlsl.mjs" "$OUT/renut_hlsl.wasm"
+# ssasr-nx-installer (2026-11-25): the translator sources this build was made from (SHA-256, file name), which
+# tools/make_release.py checks against the port's: the template's translator, without the port's own XenosRecomp fixes,
+# made HLSL the page's DXC rejected for 5,964 of the game's 6,737 shaders. shader_common.h is release/'s (copied from
+# the port by make_release.py), not the translator's.
+(cd "$XENOS" && for f in shader_recompiler.cpp *.h; do
+   case "$f" in shader_common.h|dxc_compiler.h) ;; *) sha256sum "$f" ;; esac
+ done) | tr -d '*' > "$OUT/renut_hlsl.sources.txt"
+ls -la "$OUT/renut_hlsl.mjs" "$OUT/renut_hlsl.wasm" "$OUT/renut_hlsl.sources.txt"

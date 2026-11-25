@@ -94,6 +94,25 @@ def generic_records(raw):
     return out
 
 
+def check_translator(xenos):
+    """ssasr-nx-installer (2026-11-25): the page's translator (wasm/renut_hlsl) must be the port's: a port that changes its
+    XenosRecomp (this one: the POSITION1 interpolator, do-while loops) and keeps the template's wasm gets HLSL the page's
+    DXC rejects (5,964 of this game's 6,737 shaders, found only by test/full_node.mjs). wasm/renut_hlsl.sources.txt
+    (written by wasm/src/translator/build_wasm_translator.sh) names the sources the wasm was built from."""
+    listed = os.path.join(HERE, 'wasm', 'renut_hlsl.sources.txt')
+    rebuild = (f'rebuild it from the port: BANJO_NX=<port root> bash wasm/src/translator/build_wasm_translator.sh')
+    if not os.path.exists(listed):
+        sys.exit(f'wasm/renut_hlsl.sources.txt is missing (which translator sources wasm/renut_hlsl was built from): {rebuild}')
+    built = dict(reversed(ln.split(None, 1)) for ln in open(listed, encoding='utf-8').read().split('\n') if ln.strip())
+    built = {k.strip(): v for k, v in built.items()}
+    port = {f: sha256(open(os.path.join(xenos, f), 'rb').read()) for f in os.listdir(xenos)
+            if (f == 'shader_recompiler.cpp' or f.endswith('.h')) and f not in ('shader_common.h', 'dxc_compiler.h')}
+    differ = sorted(f for f in set(built) | set(port) if built.get(f) != port.get(f))
+    if differ:
+        sys.exit(f'wasm/renut_hlsl was not built from the port\'s translator ({", ".join(differ)} differ): {rebuild}')
+    print(f'the page\'s translator: built from the port\'s ({len(port)} files)')
+
+
 def main():
     import xxhash
     ap = argparse.ArgumentParser()
@@ -166,6 +185,7 @@ def main():
               f'{len(records)} records of the game\'s files')
         common = os.path.join(a.port, 'app', 'thirdparty', 'reblue-XenosRecomp', 'XenosRecomp', 'shader_common.h')
         shutil.copyfile(common, os.path.join(REL, 'shader_common.h'))
+        check_translator(os.path.dirname(common))
 
     # the release files
     files = []

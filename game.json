@@ -5,10 +5,12 @@
   "shaders": true,
   "asis": [
     "default\\.xex",
-    "default\\.xexp",
-    "Resource/Movie/.*\\.usm"
+    "default\\.xexp"
   ],
   "min_pack_size": 4096,
+  "zxc": [
+    "Resource/Movie/.*\\.usm"
+  ],
   "lz4": [
     ".*"
   ],

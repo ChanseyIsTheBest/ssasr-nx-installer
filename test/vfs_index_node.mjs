@@ -30,7 +30,8 @@ function walk(rel) {
     const r = rel ? `${rel}/${n}` : n;
     const s = standIn(n);
     let held = null;
-    if (s) held = n.toLowerCase().endsWith('.xmop.lz4b')
+    // ssasr-nx-installer (2026-11-25): and a .hevc.lz4b's (its .lz4b holds the .hevc, which stands for NAME)
+    if (s) held = /\.(xmop|hevc)\.lz4b$/i.test(n)
       ? fs.statSync(path.join(original, rel, s.guestName)).size : heldAt16(p);
     index.add(r, fs.statSync(p).size, held);
   }

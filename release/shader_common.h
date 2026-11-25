@@ -74,7 +74,11 @@
     X(TexCoord,  9, 21) \
     X(TexCoord, 10, 22) \
     RENUT_VERTEX_INPUTS_23_27(X) \
-    X(Tangent,   1, 28)  /* rr6-nx (23 there) */
+    X(Tangent,   1, 28)  /* rr6-nx (23 there) */ \
+    /* ssasr-nx (2026-11-25): a run-time vertex shader (vs_37B6B520D4CFE962) reads POSITION0-5; without a */ \
+    /* location for 5 its SPIR-V failed ("partial explicit stage input location assignment") and its draws */ \
+    /* (about 120 a second in the menus and the race) were skipped. */ \
+    X(Position,  5, 29)
 
 // SPEC_CONSTANTS_ONLY keeps the HLSL below out of host C++ TUs, which IntelliSense would otherwise parse.
 #if (!defined(__cplusplus) || defined(__INTELLISENSE__)) && !defined(SHADER_COMMON_SPEC_CONSTANTS_ONLY)
@@ -658,6 +662,16 @@ float4 tfetch3DLevel(uint resourceDescriptorIndex, uint samplerDescriptorIndex, 
             resourceDescriptorIndex, samplerDescriptorIndex);
     return renutSigns(getTexture3D(resourceDescriptorIndex).SampleLevel(g_SamplerDescriptorHeap[samplerDescriptorIndex],
         texCoord + offset / getTexture3DSize(resourceDescriptorIndex), lod), resourceDescriptorIndex, samplerDescriptorIndex);
+}
+
+// ssasr-nx (2026-11-25): getWeights for a volume (getWeights2D's form with the third coordinate): the fraction of each
+// coordinate in texels, which 24 of Sonic & SEGA All-Stars Racing's pixel shaders ask of a 3D texture (the first PC
+// build's "undeclared identifier 'getWeights3D'").
+float3 getWeights3D(uint resourceDescriptorIndex, uint samplerDescriptorIndex, float3 texCoord, float3 offset)
+{
+    const float3 dimensions = isStackedTexture(resourceDescriptorIndex)
+        ? float3(getStackedTextureDimensions(resourceDescriptorIndex)) : float3(getTexture3DSize(resourceDescriptorIndex));
+    return select(isnan(texCoord), 0.0, frac(texCoord * dimensions + offset - 0.5));
 }
 
 // Fetches with denormalized coordinates (texCoordDenorm) address texels; sample with UVs instead.

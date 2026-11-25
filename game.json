@@ -25,6 +25,13 @@
   "update": {
     "title": "Title Update #2"
   },
+  "movies": {
+    "match": "Resource/Movie/.*\\.usm",
+    "container": "usm",
+    "fraction": 0.35,
+    "gop": 120,
+    "zxc": true
+  },
   "audio": {
     "match": "Resource/Audio/.*\\.str",
     "container": "riff",
@@ -59,6 +66,7 @@
     "dlc": "Optional: the game's downloadable content, as the Xbox 360 packages you have (<code>LIVE</code> files: the Metal Sonic pack, the pre-order pack, the unlock pack). The game reads them in place from <code>dlc/</code>; the Metal Sonic pack's shaders are made from it too.",
     "settings": "The game writes its settings file, <code>ssasr.toml</code>, at its first start.",
     "footer": "Sonic &amp; SEGA All-Stars Racing is a trademark of SEGA. Not affiliated with or endorsed by SEGA, Microsoft or Nintendo.",
-    "audio": "Re-encode the music and sounds to Opus (recommended: music 96 kbit/s mono, sounds 32 kbit/s). Needs a browser with an Opus encoder (Chrome, Edge or Firefox); without one, or unticked, the original XMA sounds are kept."
+    "audio": "Re-encode the music and sounds to Opus (recommended: music 96 kbit/s mono, sounds 32 kbit/s). Needs a browser with an Opus encoder (Chrome, Edge or Firefox); without one, or unticked, the original XMA sounds are kept.",
+    "movies": "Re-encode the movies (the logos, the attract movie and the credits: CRI USM, MPEG-1, 486 MB) to H.265 at about a third of the size. Needs a browser with an H.265 encoder (Chrome or Edge on most computers); without one, or unticked, the original movies are kept."
   }
 }

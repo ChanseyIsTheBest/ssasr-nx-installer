@@ -1,0 +1,43 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>usm test</title>
+<!-- ssasr-nx-installer (2026-11-25): one CRI USM movie of the served game folder re-encoded to H.265 by the page's own
+     code (lib/usmh.js + lib/sfdh.js: wasm/mpeg1, the browser's VideoEncoder) as NAME.hevc, saved through serve.py's
+     --test-out (test/movie_browser.html's, for USM):
+       python serve.py 8193 . --test-files <game folder> --test-out <out.hevc>
+       open http://127.0.0.1:8193/test/usm_browser.html?file=Resource/Movie/Logos.usm[&fraction=0.35]
+     The title becomes DONE or FAILED; the port's tools/hevc_usm_pack.py --check IN.usm OUT.hevc then checks the file.
+     Game data: never commit or share it. -->
+<pre id="out"></pre>
+<script type="module">
+import createMpeg1Module from '../wasm/mpeg1.mjs';
+import { canEncodeHevc } from '../lib/movies.js';
+import { reencodeUsm } from '../lib/usmh.js';
+
+const out = document.getElementById('out');
+const log = (t) => { out.textContent += t + '\n'; };
+try {
+  const query = new URLSearchParams(location.search);
+  const file = query.get('file'), fraction = Number(query.get('fraction') || 0.35);
+  log(`H.265 encoder: ${await canEncodeHevc()}`);
+  const r = await fetch(`/_test/${file}`);
+  if (!r.ok) throw new Error(`${file}: HTTP ${r.status}`);
+  const bytes = new Uint8Array(await r.arrayBuffer());
+  const mpeg1 = await createMpeg1Module({ print: () => {}, printErr: () => {} });
+  const t0 = performance.now();
+  const res = await reencodeUsm(bytes, mpeg1, { fraction, gop: 120 });
+  if (!res.bytes) throw new Error(`kept as USM: ${res.why}`);
+  const all = res.bytes instanceof Blob ? new Uint8Array(await res.bytes.arrayBuffer()) : res.bytes;
+  for (let at = 0; at < all.length; at += 8 << 20) {
+    const part = all.subarray(at, Math.min(all.length, at + (8 << 20)));
+    const w = await fetch(`/_test_write?offset=${at}`, { method: 'POST', body: part });
+    if (!w.ok) throw new Error(`write: HTTP ${w.status}`);
+  }
+  log(`${file}: ${bytes.length} -> ${all.length} bytes, ${res.frames} frames, ${Math.round(res.kbps || 0)} kbit/s, ` +
+      `${((performance.now() - t0) / 1000).toFixed(0)} s`);
+  document.title = 'DONE';
+} catch (e) {
+  log(`FAILED: ${e.message || e}`);
+  document.title = 'FAILED';
+}
+</script>

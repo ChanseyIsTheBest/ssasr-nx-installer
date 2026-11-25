@@ -20,6 +20,7 @@ built on [renut-nx-webinstaller](https://github.com/ChanseyIsTheBest/renut-nx-we
 | [rapidhash](https://github.com/Nicoshev/rapidhash) by Nicolas De Carli, bundled with ZXC | `wasm/src/zxc/src/lib/vendors/rapidhash.h`, `wasm/zxc.*` | MIT (`wasm/src/zxc/THIRD_PARTY_NOTICES`) |
 | [FFmpeg](https://ffmpeg.org) 4.4 (sasrt-nx's `sdk/thirdparty/FFmpeg`, through vivapinata-nx-installer): libavcodec's xmaframes decoder (WMA Pro's, with the ReXGlue ports' frame-by-frame XMA entry) and libavutil, built with that decoder only | `wasm/xma.*` | LGPL-2.1-or-later |
 | [FFmpeg](https://ffmpeg.org) (culdcept-nx-installer's build, through banjo-nx-installer and vivapinata-nx-installer): libavcodec's WMV3 decoder and libavutil, built with that decoder only | `wasm/wmv3.*` | LGPL-2.1-or-later |
+| [FFmpeg](https://ffmpeg.org) 4.4 (rr6-nx's `sdk/thirdparty/FFmpeg`, through sasrt-nx-installer; ssasr-nx-installer 2026-11-25): libavcodec's MPEG-1 video decoder and libavutil, built with that decoder only, and sasrt-nx-installer's `lib/usmh.js` / rr6-nx-installer's `lib/sfdh.js` (the USM and SFD H.265 writers) | `wasm/mpeg1.*`, `lib/usmh.js`, `lib/sfdh.js` | LGPL-2.1-or-later (the decoder); the libraries GPL-3.0 as the page |
 | [libmspack](https://www.cabextract.org.uk/libmspack/) by Stuart Caie: the LZX decoder (through katamari-nx-installer; `lzxd.c` from the base's SDK in `wasm/xexp`) | `wasm/lzx.*`, `wasm/xexp.*` | LGPL-2.1 |
 | The title update's reader and patch (`lib/stfs.js`, `lib/update.js`, `lib/xexp.js`, `wasm/src/xexp/xexp_wasm.c`), from blur-nx-installer (ChanseyIsTheBest, 2026-11-18); `lib/xexp.js` and `xexp_wasm.c` follow [Xenia](https://github.com/xenia-project/xenia)'s XexModule::ApplyPatch and LZX delta records as the base's SDK has them | `lib/`, `wasm/src/xexp/` | GPL-3.0 (Xenia's parts: BSD-3-Clause) |
 | [xxHash](https://github.com/Cyan4973/xxHash) and [{fmt}](https://github.com/fmtlib/fmt), in the translator | `wasm/renut_hlsl.*` | BSD-2-Clause; MIT |
@@ -28,7 +29,8 @@ built on [renut-nx-webinstaller](https://github.com/ChanseyIsTheBest/renut-nx-we
 `wasm/renut_hlsl.*` is built by `wasm/src/translator/build_wasm_translator.sh`, `wasm/uam.*` by
 `wasm/src/uam/build_wasm_uam.sh` (both from the ultimate base's sources) and `wasm/lz4.*` by `wasm/src/lz4/build.sh`
 (Emscripten 6.0.11). `wasm/zxc.*`, `wasm/xma.*` and `wasm/wmv3.*` are vivapinata-nx-installer's, built by
-`wasm/src/zxc/build.sh`, `wasm/src/xma/build.sh` and `wasm/src/wmv3/build.sh` (Emscripten).
+`wasm/src/zxc/build.sh`, `wasm/src/xma/build.sh` and `wasm/src/wmv3/build.sh` (Emscripten). `wasm/mpeg1.*` is
+sasrt-nx-installer's, built by `wasm/src/mpeg1/build.sh` (Emscripten 6.0.11).
 
 The licenses of the software in the NRO are listed in the port's repository, with its source code. The example's
 `icon.png` is Beautiful Katamari's artwork, © Bandai Namco Entertainment.

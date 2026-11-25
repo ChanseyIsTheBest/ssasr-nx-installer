@@ -86,6 +86,7 @@ const tools = {
   startPack: (n) => tool('pack_worker_node.mjs', n, (pool) => (bytes, codec) =>
     pool.run({ bytes, codec, level: CODECS[codec].level, block: CODECS[codec].block }, [bytes.buffer]).then((r) => r.bytes)),
   loadWmv3: async () => (await imp('wmv3.mjs'))(quiet()),
+  loadMpeg1: async () => (await imp('mpeg1.mjs'))(quiet()),  // ssasr-nx-installer: the USM movies
   loadXma: async () => (await imp('xma.mjs'))(quiet()),
   ...(flag('opus') ? { encodeOpus: encodeOpusFfmpeg } : {}),
 };

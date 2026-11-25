@@ -69,13 +69,21 @@ def find_shader_headers(data):
 
 
 def generic_records(raw):
-    if isinstance(raw, dict):  # katamari_shader_files.py: { "image_sha256": [...], "files": [records] }
-        raw = raw['files']
+    # katamari_shader_files.py: { "image_sha256": [...], "files": [records] }; ssasr-nx's tools/ssasr_shader_records.py:
+    # { "image_sha256", "records", "nro_shaders" }
+    if isinstance(raw, dict):
+        raw = raw.get('files') or raw.get('records') or []
     out = []
     for r in raw:
         codec = r.get('codec') or ('cpdb' if r.get('compressed') else 'raw')
         rec = {'file': r.get('file') or r['archive'], 'offset': r['offset'], 'stored': r['stored'],
                'size': r['size'], 'codec': codec, 'containers': []}
+        # ssasr-nx-installer (2026-11-25): a record of a file inside a DLC package (lib/sources.js reads it from the
+        # packages the player gives)
+        if r.get('source') == 'dlc':
+            rec['source'] = 'dlc'
+            if r.get('package'):
+                rec['package'] = r['package']
         for c in r['containers']:
             cont = {'at': c['at'], 'length': c['length'], 'sha256': c['sha256']}
             if 'phys_at' in c:  # blur-nx: a container whose microcode is elsewhere in the record (lib/sources.js)
@@ -138,13 +146,22 @@ def main():
             name = f'{kind}_{xxhash.xxh3_64_hexdigest(blob)}'
             if name in wanted and wanted[name] == blob:
                 in_image[name] = sha256(blob)
-        records = generic_records(json.load(open(a.records, encoding='utf-8'))) if a.records else []
+        raw_records = json.load(open(a.records, encoding='utf-8')) if a.records else []
+        records = generic_records(raw_records)
         in_records = {c['sha256'] for r in records for c in r['containers']}
-        missing = [n for n, blob in wanted.items() if n not in in_image and sha256(blob) not in in_records]
+        # ssasr-nx-installer (2026-11-25): the shaders the release NRO carries itself (the ones the game compiles at
+        # run time, in no game file), listed by the records file's "nro_shaders"; not looked for in the game.
+        nro = set()
+        if isinstance(raw_records, dict):
+            for names in (raw_records.get('nro_shaders') or {}).values():
+                nro.update(n.lower() for n in names)
+        missing = [n for n, blob in wanted.items()
+                   if n not in in_image and sha256(blob) not in in_records and n not in nro]
         if missing:
             sys.exit(f'{len(missing)} of the {len(wanted)} shaders are neither in default.xex nor in a record '
                      f'(the NRO must carry those itself): {", ".join(missing[:8])}')
-        build['shaders'] = {'image_sha256': sorted(set(in_image.values())), 'records': records}
+        build['shaders'] = {'image_sha256': sorted(set(in_image.values())), 'records': records,
+                            'nro': sorted(nro)}  # ssasr-nx-installer: the NRO's own (for the record)
         print(f'shaders: {len(wanted)}: {len(in_image)} in default.xex, {len(wanted) - len(in_image)} in '
               f'{len(records)} records of the game\'s files')
         common = os.path.join(a.port, 'app', 'thirdparty', 'reblue-XenosRecomp', 'XenosRecomp', 'shader_common.h')

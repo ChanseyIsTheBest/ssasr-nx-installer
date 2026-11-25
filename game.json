@@ -1,47 +1,43 @@
 {
-  "title": "Beautiful Katamari",
-  "package": "katamari-nx",
-  "nro": "katamari-nx.nro",
+  "title": "Sonic & SEGA All-Stars Racing",
+  "package": "ssasr-nx",
+  "nro": "ssasr-nx.nro",
   "shaders": true,
   "asis": [
-    "default\\.xex"
+    "default\\.xex",
+    "default\\.xexp",
+    "Resource/Movie/.*\\.usm"
   ],
   "min_pack_size": 4096,
-  "zxc": [
-    "data/movie/.*\\.wmv"
-  ],
   "lz4": [
     ".*"
   ],
   "skip": [
-    "\\$SystemUpdate/.*"
+    "\\$SystemUpdate/.*",
+    "\\$TitleUpdate/.*",
+    "AvatarAssetPack/.*",
+    "nxeart"
   ],
   "needs": [
-    "d02\\.dat",
-    "d03\\.dat",
-    "d04\\.dat",
-    "d05\\.dat"
+    "Resource/packfile\\.xpac"
   ],
   "dlc": true,
-  "movies": {
-    "match": "data/movie/.*\\.wmv",
-    "fraction": 0.35,
-    "gop": 120,
-    "zxc": true
+  "update": {
+    "title": "Title Update #2"
   },
   "audio": {
-    "match": "data/sound/.*\\.nps",
+    "match": "Resource/Audio/.*\\.str",
     "container": "riff",
     "bitrates": [
       {
-        "match": "data/sound/stream/.*",
-        "stereo": 64000,
-        "mono": 32000
+        "match": "Resource/Audio/WAV/MUSIC/.*",
+        "stereo": 128000,
+        "mono": 96000
       },
       {
         "match": ".*",
-        "stereo": 128000,
-        "mono": 64000
+        "stereo": 64000,
+        "mono": 32000
       }
     ],
     "rates": {
@@ -49,20 +45,16 @@
       "44100": 48000,
       "24000": 24000
     },
-    "near_hz": 4,
-    "ids": {
-      "top": 75,
-      "pack_bits": 16
-    },
+    "near_hz": 8,
     "pack": "lz4",
     "min_saving": 0.05
   },
   "texts": {
-    "game": "Your Xbox 360 disc of Beautiful Katamari as an <code>.iso</code>, or the folder it was extracted to (with <code>default.xex</code> and <code>d02.dat</code>-<code>d05.dat</code>).",
-    "dlc": "The game's downloadable content, as the Xbox 360 packages you have (<code>LIVE</code> or <code>PIRS</code> files), or a folder of them. The game reads them in place from <code>dlc/</code>.",
-    "settings": "The game writes its settings file, <code>katamari.toml</code>, at its first start.",
-    "footer": "Beautiful Katamari is a trademark of Bandai Namco Entertainment. Not affiliated with or endorsed by Bandai Namco, Microsoft or Nintendo.",
-    "movies": "Re-encode the 6 movies to H.265 (recommended: 302 MB become about 115 MB, and the Switch's video hardware plays them). Needs a browser with an H.265 encoder (Chrome or Edge on a recent graphics card); without one, or unticked, the original WMV movies are kept.",
-    "audio": "Re-encode the music and voices to Opus (recommended: music 128 kbit/s, voices 32 kbit/s). Needs a browser with an Opus encoder (Chrome, Edge or Firefox); without one, or unticked, the original XMA sounds are kept."
+    "game": "Your Xbox 360 disc of Sonic &amp; SEGA All-Stars Racing as an <code>.iso</code>, or the folder it was extracted to (with <code>default.xex</code> and <code>Resource/</code>).",
+    "update": "The game's Title Update #2, as the Xbox 360 package you have (a <code>LIVE</code> file), or the folder it was extracted to (with <code>default.xexp</code> and <code>Resource/patch1.xpac</code>). The port runs the update's code, so it is needed.",
+    "dlc": "Optional: the game's downloadable content, as the Xbox 360 packages you have (<code>LIVE</code> files: the Metal Sonic pack, the pre-order pack, the unlock pack). The game reads them in place from <code>dlc/</code>; the Metal Sonic pack's shaders are made from it too.",
+    "settings": "The game writes its settings file, <code>ssasr.toml</code>, at its first start.",
+    "footer": "Sonic &amp; SEGA All-Stars Racing is a trademark of SEGA. Not affiliated with or endorsed by SEGA, Microsoft or Nintendo.",
+    "audio": "Re-encode the music and sounds to Opus (recommended: music 96 kbit/s mono, sounds 32 kbit/s). Needs a browser with an Opus encoder (Chrome, Edge or Firefox); without one, or unticked, the original XMA sounds are kept."
   }
 }

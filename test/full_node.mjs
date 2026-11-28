@@ -88,6 +88,7 @@ const tools = {
   loadWmv3: async () => (await imp('wmv3.mjs'))(quiet()),
   loadMpeg1: async () => (await imp('mpeg1.mjs'))(quiet()),  // ssasr-nx-installer: the USM movies
   loadXma: async () => (await imp('xma.mjs'))(quiet()),
+  loadZstd: async () => (await imp('zstd.mjs'))(quiet()),  // ssasr-nx-installer: the shaders' package (lib/zstd.js)
   ...(flag('opus') ? { encodeOpus: encodeOpusFfmpeg } : {}),
 };
 const fetchRelease = async (name, hash) => {

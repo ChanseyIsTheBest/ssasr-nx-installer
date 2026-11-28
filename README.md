@@ -25,6 +25,23 @@ zip) and `test/check_zip.py` (OK); `test/check_release.py` on the commit.
 lines handheld and 837 docked, Icicle Valley's exposure fixed), published at
 https://chanseyisthebest.github.io/ssasr-nx-installer/; the page's icon is the game's cover art.
 
+**The shaders for everyone** (2026-11-28, the user: "copy off my pipeline list ... to make the web installer generate
+shader variants for everyone like banjo's", "make sure the installer gives the shaders compressed to save space"):
+- `release/pipeline_list.bin` and `variants.txt` are the console's own, grown over races of every track: 76,605
+  pipelines, 58,040 shader variants (1,852 before). With "compile" on, the page compiles them all and each shader as
+  it is (64,695 variants, `deko3d_shaders.bin`, about 1.4 GB; 38 minutes in `test/full_node.mjs` on 15 threads), so
+  races do not stop for a new shader the first time; off, the Switch compiles them as they come.
+- `deko3d_glsl.bin` is compressed: each shader's GLSL against `release/deko3d_glsl.dict` (the native package's zstd
+  dictionary, 128 KB; fetched by the page, not written to the card) with `wasm/zstd` (`wasm/src/zstd`, zstd 1.5.7,
+  level 9; `lib/zstd.js`): 590 MB to 50 MB. The NRO holds that form whole in memory (no card reads while racing), as
+  ssasr-nx's `tools/deko3d_glsl_compress.py` makes it; banjo-nx's NRO compresses the page's package at its first
+  start, here the page does it.
+- `lib/build.js` makes a variant's text when it is compiled (renut-nx-webinstaller's form): every text at once ran
+  Node out of memory with this list.
+- Checked: `test/full_node.mjs` on the disc, Title Update #2 and the DLC (6,737 shaders, 64,695 variants, no failure;
+  a 5.5 GB zip), `test/check_zip.py` (OK), the package unpacked frame by frame with zstd's own tool (every size right,
+  4,376 shaders the native GLSL byte for byte), the cache's tag the NRO's (`uam110-sw8-bnx4`).
+
 The template's own README follows.
 
 # renut_nx_ultimate_installer

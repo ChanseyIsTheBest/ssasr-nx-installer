@@ -49,6 +49,8 @@ def main():
         wanted.append((build['nro'], build['nro_sha256']))
         if build.get('variants_sha256'):
             wanted.append(('variants.txt', build['variants_sha256']))
+        if build.get('glsl_dict_sha256'):  # ssasr-nx-installer (2026-11-28): the shaders' zstd dictionary
+            wanted.append(('deko3d_glsl.dict', build['glsl_dict_sha256']))
         wanted += [(f['source'], f['sha256']) for f in build.get('files', []) if f.get('sha256')]
     wanted = list(dict.fromkeys(wanted))
     bad = 0

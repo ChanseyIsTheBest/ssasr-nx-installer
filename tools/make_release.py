@@ -129,6 +129,10 @@ def main():
     ap.add_argument('--file', action='append', default=[])
     ap.add_argument('--update', default=None, help='the title update, extracted (default.xexp and its data files)')
     ap.add_argument('--append', action='store_true', help='add this build to the manifest (another edition of the game)')
+    # ssasr-nx-installer (2026-11-28): the zstd dictionary the page compresses each shader's GLSL against (lib/zstd.js;
+    # the native package's, trained on the shaders' GLSL: in ssasr-nx's app/out/renut_switch_release/sd/deko3d_glsl.bin
+    # at byte 32, right after the header, its size at byte 12). Not copied to the SD card.
+    ap.add_argument('--glsl-dict', default=None, help='release/deko3d_glsl.dict: the shaders\' zstd dictionary')
     a = ap.parse_args()
     game_cfg = json.load(open(os.path.join(HERE, 'game.json'), encoding='utf-8'))
     image = open(a.image or os.path.join(a.port, 'out', 'renut_image.bin'), 'rb').read()
@@ -211,6 +215,12 @@ def main():
     for f in files:
         f['sha256'] = sha256(open(os.path.join(REL, f['source']), 'rb').read())
     build['files'] = files
+    if a.glsl_dict:  # ssasr-nx-installer (2026-11-28): fetched by the page, not one of the package's files
+        dictionary = open(a.glsl_dict, 'rb').read()
+        if dictionary[:4] != bytes.fromhex('37a430ec'):
+            sys.exit(f'{a.glsl_dict} is not a zstd dictionary')
+        open(os.path.join(REL, 'deko3d_glsl.dict'), 'wb').write(dictionary)
+        build['glsl_dict_sha256'] = sha256(dictionary)
 
     path = os.path.join(REL, 'manifest.json')
     manifest = {'version': a.version, 'builds': []}

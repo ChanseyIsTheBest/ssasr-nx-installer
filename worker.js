@@ -119,6 +119,8 @@ self.onmessage = async ({ data }) => {
       // ssasr-nx-installer (2026-11-25): the USM movies' MPEG-1 (sasrt-nx-installer's wasm/mpeg1)
       loadMpeg1: async () => (await import('./wasm/mpeg1.mjs')).default(quiet()),
       loadXma: async () => (await import('./wasm/xma.mjs')).default(quiet()),
+      // ssasr-nx-installer (2026-11-28): zstd for the shaders' package (lib/zstd.js, wasm/src/zstd)
+      loadZstd: async () => (await import('./wasm/zstd.mjs')).default(quiet()),
     };
     const report = await buildPackage({
       game, manifest, files: gameFiles(data.entries), dlc: gameFiles(data.dlc || []), update: gameFiles(data.update || []),

@@ -1,3 +1,5 @@
+<p align=center><img src="icon.png" width=160 alt=""></p>
+
 # ssasr-nx-installer: Sonic & SEGA All-Stars Racing
 
 This fork is the web installer for ssasr-nx (Sonic & SEGA All-Stars Racing on the Switch, from the ultimate base). The
@@ -17,7 +19,11 @@ folder; the port runs the update's code, so it is required) and, optionally, the
 What this fork changed from the template (9e4184d): DLC shader records (`lib/sources.js`), the translator rebuilt from
 the port's XenosRecomp and `tools/make_release.py`'s check of it, the RIFF reader's third header form, and `game.json`.
 Tested with `test/full_node.mjs` on the disc, the update and the three DLC packages (6,737 shaders made; a 4.66 GB
-zip) and `test/check_zip.py` (OK); `test/check_release.py` on the commit. Not published: that is the user's decision.
+zip) and `test/check_zip.py` (OK); `test/check_release.py` on the commit.
+
+**1.0.0** (2026-11-28, by ChanseyIsTheBest): `release/ssasr-nx.nro` is ssasr-nx 1.0.0 (PGO+LTO, the 3D image at 612
+lines handheld and 837 docked, Icicle Valley's exposure fixed), published at
+https://chanseyisthebest.github.io/ssasr-nx-installer/; the page's icon is the game's cover art.
 
 The template's own README follows.
 

@@ -1,11 +1,11 @@
 {
-  "version": "0.1.0",
+  "version": "1.0.0",
   "builds": [
     {
       "edition": "Xbox 360 disc",
       "xex_sha256": "b30a3e744559f7402b00ac9fb602e82df410d1b76dfe66ec5f76ebb4504b9cff",
       "nro": "ssasr-nx.nro",
-      "nro_sha256": "bd7a2ca6188308fa78271c5a8ca33c8da0f579028f823272c7c53334d27a8904",
+      "nro_sha256": "f3388e95c009b7710195d8cc718cd786d7800331695319514894b420704f0585",
       "game_files": {
         "AvatarAssetPack": 14450688,
         "default.xex": 7585792,
@@ -51804,9 +51804,12 @@
         "nro": [
           "ps_2e7935f200cd4694",
           "ps_6411f38ffb222d05",
+          "ps_bbb776fbd456b98f",
+          "ps_c3a6e4cc1cb6825f",
           "ps_c6067049e764fe77",
           "vs_05596cfc4d951526",
           "vs_37b6b520d4cfe962",
+          "vs_88c9ca73cb72b2c2",
           "vs_a2fa447b39fb3c75",
           "vs_bb1df70a97982194",
           "vs_ddfb75b12cd2d644"

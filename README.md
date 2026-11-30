@@ -38,6 +38,13 @@ shader variants for everyone like banjo's", "make sure the installer gives the s
   start, here the page does it.
 - `lib/build.js` makes a variant's text when it is compiled (renut-nx-webinstaller's form): every text at once ran
   Node out of memory with this list.
+- Disc images (2026-11-30, the user: "figure out why the iso doesn't work with the web installer"): the release's
+  list of the game's files had `default.xexp`, the title update's file (the port's own game folder holds a copy beside
+  `default.xex`), so the page refused every disc image: "1 of the game's 17268 files is missing: default.xexp". The
+  list leaves it out now (`tools/make_release.py` with `--update`); the update's copy is the only one in the zip
+  (`lib/install.js`) and is in the folder index. `test/full_node.mjs` takes a disc image too (as `app.js`: `lib/xiso.js`).
+  Checked on a full XGD2 image (7,838,695,424 bytes, the game partition at 0xFD90000) with Title Update #2 as its LIVE
+  package and the DLC packages: the release's reference shaders, `test/check_zip.py` OK, one `default.xexp`.
 - Checked: `test/full_node.mjs` on the disc, Title Update #2 and the DLC (6,737 shaders, 64,695 variants, no failure;
   a 5.5 GB zip), `test/check_zip.py` (OK), the package unpacked frame by frame with zstd's own tool (every size right,
   4,376 shaders the native GLSL byte for byte), the cache's tag the NRO's (`uam110-sw8-bnx4`).

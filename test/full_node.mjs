@@ -100,7 +100,21 @@ const fetchRelease = async (name, hash) => {
 const fd = fs.openSync(outZip, 'w');
 const sink = { write: async (bytes) => { fs.writeSync(fd, bytes); }, close: async () => {} };
 // the shader files as they go into the zip, for the native comparison
-const files = folderFiles(gameDir);
+// ssasr-nx-installer (2026-11-30): a disc image as the page takes one (app.js: lib/xiso.js's listing, each file read at
+// its offset in the image), so the ISO path is tested whole too
+async function isoFiles(iso) {
+  const { listXiso } = await import(pathToFileURL(path.join(root, 'lib', 'xiso.js')).href);
+  const fd = fs.openSync(iso, 'r');
+  const read = async (offset, length) => {
+    const buf = Buffer.alloc(length);
+    const n = fs.readSync(fd, buf, 0, length, offset);
+    return new Uint8Array(buf.buffer, buf.byteOffset, n);
+  };
+  const listing = await listXiso(read, fs.fstatSync(fd).size);
+  if (!listing) throw new Error(`${iso} is not an Xbox 360 disc image`);
+  return listing.map((f) => ({ path: f.path, size: f.size, read: (o, n) => read(f.offset + o, n) }));
+}
+const files = /\.iso$/i.test(gameDir) && fs.statSync(gameDir).isFile() ? await isoFiles(gameDir) : folderFiles(gameDir);
 const dlcDir = opt('dlc', '');
 const updateAt = opt('update', '');
 let update = [];

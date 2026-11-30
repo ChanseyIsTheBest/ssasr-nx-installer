@@ -154,6 +154,16 @@ def main():
         files = {k: v for k, v in game_files(a.update).items() if k.lower() != 'default.xexp'}
         build['update'] = {'xexp_sha256': sha256(open(xexp, 'rb').read()), 'files': files}
         print(f'title update: default.xexp {build["update"]["xexp_sha256"][:16]}, {len(files)} other files')
+        # ssasr-nx-installer (2026-11-30, the user: "figure out why the iso doesn't work with the web installer"): a
+        # game folder made for the port's own builds holds the update's default.xexp beside default.xex, and the list
+        # then asked every player's copy for it, which no disc image has: the page refused every ISO ("1 of the game's
+        # 17268 files is missing: default.xexp"). The page takes it from the title update (lib/update.js
+        # updatePlacement), so it is not one of the game's files.
+        dropped = [k for k in build['game_files'] if k.lower() == 'default.xexp']
+        for k in dropped:
+            del build['game_files'][k]
+        if dropped:
+            print(f'game files: {", ".join(dropped)} left out (the title update\'s)')
 
     # the shaders: every container of the dump, in default.xex or in a record
     if game_cfg.get('shaders'):

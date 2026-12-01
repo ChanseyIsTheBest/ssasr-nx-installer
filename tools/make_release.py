@@ -126,6 +126,9 @@ def main():
     ap.add_argument('--glsl', default=None, help='the native GLSL, for the variant export (default <port>/out/deko3d_shaders/glsl_opt)')
     ap.add_argument('--records', default=None)
     ap.add_argument('--pipeline-list', default=None)
+    # ssasr-nx (2026-12-01): more arguments for the port's deko3d_variant_cache.py (repeatable; with '=': e.g.
+    # --variant-arg=--code-copy --variant-arg=4:6, the variants a mid-session dock or undock makes)
+    ap.add_argument('--variant-arg', action='append', default=[])
     ap.add_argument('--file', action='append', default=[])
     ap.add_argument('--update', default=None, help='the title update, extracted (default.xexp and its data files)')
     ap.add_argument('--append', action='store_true', help='add this build to the manifest (another edition of the game)')
@@ -208,7 +211,7 @@ def main():
         glsl = a.glsl or os.path.join(a.port, 'out', 'deko3d_shaders', 'glsl_opt')
         subprocess.run([sys.executable, os.path.join(a.port, 'tools', 'deko3d_variant_cache.py'), '--list',
                         a.pipeline_list, '--glsl', glsl, '--export-variants', variants, '--dry-run',
-                        '--out', os.path.join(REL, 'unused.bin')], check=True)
+                        '--out', os.path.join(REL, 'unused.bin')] + a.variant_arg, check=True)
         if os.path.exists(os.path.join(REL, 'unused.bin')):
             os.remove(os.path.join(REL, 'unused.bin'))
         build['variants_sha256'] = sha256(open(variants, 'rb').read())

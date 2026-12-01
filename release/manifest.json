@@ -1,11 +1,11 @@
 {
-  "version": "1.0.0",
+  "version": "1.0.1",
   "builds": [
     {
       "edition": "Xbox 360 disc",
       "xex_sha256": "b30a3e744559f7402b00ac9fb602e82df410d1b76dfe66ec5f76ebb4504b9cff",
       "nro": "ssasr-nx.nro",
-      "nro_sha256": "f3388e95c009b7710195d8cc718cd786d7800331695319514894b420704f0585",
+      "nro_sha256": "92f39903f5ee4a0eb1b053b4da6915a2882b8caa19e25a53b9698d122e97f1bd",
       "game_files": {
         "AvatarAssetPack": 14450688,
         "default.xex": 7585792,
@@ -51814,18 +51814,18 @@
           "vs_ddfb75b12cd2d644"
         ]
       },
-      "variants_sha256": "6e77aa5a50208fa7c754fb0211d6191693c950c886ef6ed11578130f9c6f276b",
+      "variants_sha256": "5d661c3bbf176d11da71e5edb196ef7fa40cabf360db25651a12a425132e01e8",
       "files": [
         {
           "path": "pipeline_list.bin",
           "source": "pipeline_list.bin",
           "with_cache": true,
-          "sha256": "2a769aa76fbdec73e35e5031219591afad78adb5a9b8bfab4569431a5763daab"
+          "sha256": "fe641f8162b5817b65419dbace6d8033dccc0444b51851725b386d46bf393f8e"
         }
       ],
-      "glsl_dict_sha256": "3af38a4e7f3ed6f8007340e34f3f9b78acb0baad4fc6783849edf4634991ecd1",
-      "deko3d_glsl_sha256": "17eb37da7c57c8ee4578419dbe44fd5841497657d238c59a59c7e169d26df1a9",
-      "deko3d_shaders_sha256": "c48fdb5045b34f1ba74ea43f5c6e76283f141102b2c6de0ae9e4abb9c9103eee"
+      "glsl_dict_sha256": "030e4c960de78091e91dd63e641357bbbd7c411d103c66562300b6344ed6ac65",
+      "deko3d_glsl_sha256": "722b7f98d8875d5754509c26439e2b7a0dffae4b6a85b93b42c4f2cf6b3e7771",
+      "deko3d_shaders_sha256": "282d14f64a2ec3faa1da8bbff3498f381fe4e741420fe1969f7b900590e2d2c1"
     }
   ],
   "shader_common_sha256": "9bae221cd46948f9a1bdcd8617dee6d9daf9222f97d414624e009806f8b58d83"

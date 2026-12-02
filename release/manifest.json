@@ -1,11 +1,11 @@
 {
-  "version": "1.0.1",
+  "version": "1.0.2",
   "builds": [
     {
       "edition": "Xbox 360 disc",
       "xex_sha256": "b30a3e744559f7402b00ac9fb602e82df410d1b76dfe66ec5f76ebb4504b9cff",
       "nro": "ssasr-nx.nro",
-      "nro_sha256": "92f39903f5ee4a0eb1b053b4da6915a2882b8caa19e25a53b9698d122e97f1bd",
+      "nro_sha256": "74bcf9ece3ed17360de32cd557d5d52141166eef65b12e6900f3e794dfe179ed",
       "game_files": {
         "AvatarAssetPack": 14450688,
         "default.xex": 7585792,
@@ -51814,7 +51814,28 @@
           "vs_ddfb75b12cd2d644"
         ]
       },
-      "variants_sha256": "5d661c3bbf176d11da71e5edb196ef7fa40cabf360db25651a12a425132e01e8",
+      "variants_sha256": "70567de20daec26ee918ab8bdfc404ef8b25d4ac9b04a35f7754740287b56bc6",
+      "coverage": [
+        {
+          "name": "95",
+          "file": "variants.txt",
+          "min_score": 0.0908,
+          "sha256": "70567de20daec26ee918ab8bdfc404ef8b25d4ac9b04a35f7754740287b56bc6",
+          "variants": 84295,
+          "total": 84295,
+          "card_bytes": 184606050
+        },
+        {
+          "name": "99",
+          "file": "variants_99.txt",
+          "min_score": 0.0063,
+          "sha256": "742d2abc100de9f72f64bc3ae0fac8feb635d31e1ec1871f2622ea9eed46cd46",
+          "variants": 27382,
+          "total": 111677,
+          "card_bytes": 244572630,
+          "deko3d_shaders_sha256": "2039f48476b823cb0beeb93a16938597dc2f2215657595b95f8540cadee4a012"
+        }
+      ],
       "files": [
         {
           "path": "pipeline_list.bin",
@@ -51824,8 +51845,10 @@
         }
       ],
       "glsl_dict_sha256": "030e4c960de78091e91dd63e641357bbbd7c411d103c66562300b6344ed6ac65",
+      "dksh_dict_sha256": "625ecd28de0e931ae1628527e89d2e850a1e2559f0e020381a96758ba05c9386",
+      "dksh_level": 19,
       "deko3d_glsl_sha256": "722b7f98d8875d5754509c26439e2b7a0dffae4b6a85b93b42c4f2cf6b3e7771",
-      "deko3d_shaders_sha256": "282d14f64a2ec3faa1da8bbff3498f381fe4e741420fe1969f7b900590e2d2c1"
+      "deko3d_shaders_sha256": "35fa7654bf31b0859bc7666d8dcdc5c70683e37531d04830bc9ed68e2c983aba"
     }
   ],
   "shader_common_sha256": "9bae221cd46948f9a1bdcd8617dee6d9daf9222f97d414624e009806f8b58d83"

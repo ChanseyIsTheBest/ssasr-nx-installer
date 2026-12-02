@@ -1,7 +1,7 @@
 // renut_nx_ultimate_installer: the page's whole build (lib/install.js) in Node, on a game folder, into a zip:
 //   node test/full_node.mjs <game folder> <out.zip> [--dlc=<folder>] [--no-compile] [--threads=N] [--glsl-threads=N]
 //        [--native-glsl=<the port's glsl_opt folder>] [--reference] [--update=<the title update's package or folder>]
-//        [--opus] [--no-audio] [--no-movies]
+//        [--opus] [--no-audio] [--no-movies] [--coverage=NAME (a manifest coverage level; default the first)]
 // --opus (2026-11-23): game.json's audio re-encoded with ffmpeg's libopus (test/opus_node.mjs; the page uses the
 // browser's encoder); without it Node has no Opus encoder and the sounds are packed as they are. The movies' H.265
 // needs the browser's VideoEncoder: Node keeps them as they are (ZXC-packed by game.json's zxc list).
@@ -133,7 +133,7 @@ else if (updateAt) {
 }
 const report = await buildPackage({
   game, manifest, files, dlc: dlcDir ? folderFiles(dlcDir) : [], update, fetchRelease, tools, sink, compile: !flag('no-compile'),
-  options: { movies: !flag('no-movies'), audio: !flag('no-audio') },
+  options: { movies: !flag('no-movies'), audio: !flag('no-audio'), coverage: opt('coverage', undefined) },
   events: {
     log: (t) => console.log(`${stamp()} ${t}`),
     progress: (f) => { const now = performance.now(); if (now - shown > 20000 || f === 1) { shown = now; console.log(`${stamp()} ${(100 * f).toFixed(0)} %`); } },
@@ -165,7 +165,9 @@ if (nativeGlsl && glsl) {
 if (flag('reference')) {
   const { build } = await findBuild(manifest, files);
   build.deko3d_glsl_sha256 = report.glslSha256;
-  if (report.cacheSha256) build.deko3d_shaders_sha256 = report.cacheSha256;
+  // ssasr-nx-installer (2026-12-02): --coverage=NAME's cache is that level's reference (the first level's is the build's)
+  if (report.cacheSha256 && report.coverageLevel) build.coverage[report.coverageLevel].deko3d_shaders_sha256 = report.cacheSha256;
+  else if (report.cacheSha256) build.deko3d_shaders_sha256 = report.cacheSha256;
   fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
   console.log(`release/manifest.json: the reference shader files of ${build.edition} written`);
 }

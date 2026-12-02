@@ -49,6 +49,25 @@ shader variants for everyone like banjo's", "make sure the installer gives the s
   a 5.5 GB zip), `test/check_zip.py` (OK), the package unpacked frame by frame with zstd's own tool (every size right,
   4,376 shaders the native GLSL byte for byte), the cache's tag the NRO's (`uam110-sw8-bnx4`).
 
+**1.0.2: the shader coverage and the compressed cache** (2026-12-02; the user: "can we put the 95% batch on the
+installer", "I guess installer we will give option for 95% coverage or 99% coverage", "Add dictionary-compressed shader
+caches", "can you make the shaders predict support resolutions 360p to 1080p?"):
+- The variants: the console's own list (`release/pipeline_list.bin`) with the variants its port's predictor expects
+  the rest of the game to ask for (ssasr-nx's `tools/deko3d_variant_predict.py`, from every recorded race), the docked
+  copies (`--code-copy 4:6`), every internal height 360-1080 (`--res-copies --res-odd-heights`: 720 and 1080 lines draw
+  differently; the console's 720- and 1080-line races asked only for variants in the set) and only the shipped
+  configuration's (`--shipped-only`: no A/B halves). `tools/make_release.py --predicted ... --coverage 95:0.0908
+  --coverage 99:0.0063` writes `variants.txt` (95 %: 84,295) and `variants_99.txt` (what 99 % adds: 27,382); the page
+  offers both under its compile tick (manifest `coverage`, 95 % chosen) and fetches the second file only for 99 %.
+- The cache is compressed: `release/deko3d_shaders.dict` (ssasr-nx's `tools/deko3d_dksh_dict.py`, 128 KB, trained on
+  1.0.1's variants) goes to every uam worker (`lib/pool.js` `setPack`), which answers each variant as one zstd frame
+  against it (level 19, `lib/zstd.js`); `lib/variants.js` writes a version 2 cache (the dictionary after the head).
+  ssasr-nx 1.0.2's NRO unpacks a frame when its pipeline is built.
+- Checked: `test/full_node.mjs` on the disc, Title Update #2 and the DLC at 95 %: 80,887 variants compiled and
+  compressed in 34 minutes on 15 threads (no failure), the cache 164 MB (1.0.1's: 73,500 variants, about 1 GB); a
+  page-made cache of 300 variants read back by the port's tool byte for byte; `--coverage=99` writes that level's
+  reference (`build.coverage[1].deko3d_shaders_sha256`).
+
 The template's own README follows.
 
 # renut_nx_ultimate_installer

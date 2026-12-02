@@ -129,6 +129,20 @@ def main():
     # ssasr-nx (2026-12-01): more arguments for the port's deko3d_variant_cache.py (repeatable; with '=': e.g.
     # --variant-arg=--code-copy --variant-arg=4:6, the variants a mid-session dock or undock makes)
     ap.add_argument('--variant-arg', action='append', default=[])
+    # ssasr-nx-installer (2026-12-02; the user: "can we put the 95% batch on the installer", "I guess installer we will
+    # give option for 95% coverage or 99% coverage"): the port's tools/deko3d_variant_predict.py output (scored
+    # pipelines the list does not have) and the coverage levels the page offers, NAME:MIN_SCORE each: the first level's
+    # variants are variants.txt (the list's and the predicted ones scored at least MIN_SCORE), each further level's
+    # variants_NAME.txt holds only what it adds (the page fetches the files up to the player's choice).
+    ap.add_argument('--predicted', default=None, help="the port's deko3d_variant_predict.py output")
+    ap.add_argument('--coverage', action='append', default=[], help='NAME:MIN_SCORE (with --predicted; first: the default)')
+    # ssasr-nx-installer (2026-12-02; the user: "Add dictionary-compressed shader caches"): the variants' zstd dictionary
+    # (the port's tools/deko3d_dksh_dict.py): the page compresses each variant it compiles against it (a version 2
+    # cache, read by ssasr-nx 1.0.2 on: about 6x smaller); --variant-bytes then defaults to the compressed mean
+    ap.add_argument('--dksh-dict', default=None, help="release/deko3d_shaders.dict: the variants' zstd dictionary")
+    ap.add_argument('--dksh-level', type=int, default=19)
+    ap.add_argument('--variant-bytes', type=int, default=None,
+                    help="a compiled variant's average size on the SD card, for the page's size estimate")
     ap.add_argument('--file', action='append', default=[])
     ap.add_argument('--update', default=None, help='the title update, extracted (default.xexp and its data files)')
     ap.add_argument('--append', action='store_true', help='add this build to the manifest (another edition of the game)')
@@ -137,6 +151,8 @@ def main():
     # at byte 32, right after the header, its size at byte 12). Not copied to the SD card.
     ap.add_argument('--glsl-dict', default=None, help='release/deko3d_glsl.dict: the shaders\' zstd dictionary')
     a = ap.parse_args()
+    if a.variant_bytes is None:  # the 1.0.1 cache's mean, raw or compressed (6.23x at zstd 19 against its dictionary)
+        a.variant_bytes = 2190 if a.dksh_dict else 13645
     game_cfg = json.load(open(os.path.join(HERE, 'game.json'), encoding='utf-8'))
     image = open(a.image or os.path.join(a.port, 'out', 'renut_image.bin'), 'rb').read()
     dump = a.dump or os.path.join(a.port, 'out', 'renut_shader_dump')
@@ -209,12 +225,35 @@ def main():
     if a.pipeline_list:
         variants = os.path.join(REL, 'variants.txt')
         glsl = a.glsl or os.path.join(a.port, 'out', 'deko3d_shaders', 'glsl_opt')
-        subprocess.run([sys.executable, os.path.join(a.port, 'tools', 'deko3d_variant_cache.py'), '--list',
-                        a.pipeline_list, '--glsl', glsl, '--export-variants', variants, '--dry-run',
-                        '--out', os.path.join(REL, 'unused.bin')] + a.variant_arg, check=True)
-        if os.path.exists(os.path.join(REL, 'unused.bin')):
-            os.remove(os.path.join(REL, 'unused.bin'))
+        for old in os.listdir(REL):  # an earlier release's further levels
+            if re.fullmatch(r'variants_\w+\.txt', old):
+                os.remove(os.path.join(REL, old))
+        levels = [c.split(':', 1) for c in a.coverage] if a.predicted else [[None, None]]
+        if a.coverage and not a.predicted:
+            sys.exit('--coverage needs --predicted')
+        have, coverage = set(), []
+        for i, (name, min_score) in enumerate(levels):
+            out = variants if i == 0 else os.path.join(REL, f'variants_{name}.txt')
+            extra = ['--predicted', a.predicted, '--predicted-min-score', min_score] if name else []
+            subprocess.run([sys.executable, os.path.join(a.port, 'tools', 'deko3d_variant_cache.py'), '--list',
+                            a.pipeline_list, '--glsl', glsl, '--export-variants', out + '.all', '--dry-run',
+                            '--out', os.path.join(REL, 'unused.bin')] + a.variant_arg + extra, check=True)
+            if os.path.exists(os.path.join(REL, 'unused.bin')):
+                os.remove(os.path.join(REL, 'unused.bin'))
+            lines = open(out + '.all', encoding='utf-8').read().splitlines()
+            os.remove(out + '.all')
+            new = [x for x in lines if x and x not in have]
+            with open(out, 'w', encoding='utf-8', newline='\n') as f:
+                f.write('\n'.join(new) + '\n')
+            have.update(new)
+            if name:
+                coverage.append({'name': name, 'file': os.path.basename(out), 'min_score': float(min_score),
+                                 'sha256': sha256(open(out, 'rb').read()), 'variants': len(new), 'total': len(have),
+                                 'card_bytes': len(have) * a.variant_bytes})
+                print(f'coverage {name}: {os.path.basename(out)}, {len(new):,} variants ({len(have):,} in all)')
         build['variants_sha256'] = sha256(open(variants, 'rb').read())
+        if coverage:
+            build['coverage'] = coverage
         shutil.copyfile(a.pipeline_list, os.path.join(REL, 'pipeline_list.bin'))
         files.append({'path': 'pipeline_list.bin', 'source': 'pipeline_list.bin', 'with_cache': True})
     for spec in a.file:
@@ -234,6 +273,15 @@ def main():
             sys.exit(f'{a.glsl_dict} is not a zstd dictionary')
         open(os.path.join(REL, 'deko3d_glsl.dict'), 'wb').write(dictionary)
         build['glsl_dict_sha256'] = sha256(dictionary)
+    if a.dksh_dict:  # ssasr-nx-installer (2026-12-02): fetched by the page for its compile, not a package file
+        dictionary = open(a.dksh_dict, 'rb').read()
+        if dictionary[:4] != bytes.fromhex('37a430ec'):
+            sys.exit(f'{a.dksh_dict} is not a zstd dictionary')
+        open(os.path.join(REL, 'deko3d_shaders.dict'), 'wb').write(dictionary)
+        build['dksh_dict_sha256'] = sha256(dictionary)
+        build['dksh_level'] = a.dksh_level
+    elif os.path.exists(os.path.join(REL, 'deko3d_shaders.dict')):
+        os.remove(os.path.join(REL, 'deko3d_shaders.dict'))
 
     path = os.path.join(REL, 'manifest.json')
     manifest = {'version': a.version, 'builds': []}
